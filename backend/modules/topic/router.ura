@@ -1,0 +1,17 @@
+fn routes() Http:
+    app Http
+
+    app.get("/api/topics", req &Request) Response:
+        rows Array<Topic> = match listTopics(viewerId(req)):
+                           case fail(e):
+                               fail JsonReply = JsonReply::fail(e.trim())
+                               return Response::internalError().reply(&fail)
+                           case pending():
+                               fail JsonReply = JsonReply::fail("pending")
+                               return Response::internalError().reply(&fail)
+                           case ok(got):
+                               got
+        return Response::ok().json(jsonList<Topic>(rows))
+
+    app.docList<Topic>("/api/topics")
+    return app

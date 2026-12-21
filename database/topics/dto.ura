@@ -1,0 +1,21 @@
+struct TopicDTO:
+    id i32
+    userId i32
+    name String
+    hue i32
+    weight i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("hue", Json::num(self.hue as i64))
+        node.put("weight", Json::num(self.weight as i64))
+        return node
+
+operator = (left &TopicDTO, right &TopicDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.name = right.name
+    left.hue = right.hue
+    left.weight = right.weight

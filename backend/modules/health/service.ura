@@ -1,0 +1,14 @@
+fn check() HealthDTO:
+    health HealthDTO
+    health.status = "ok"
+    health.model = "qwen2.5-0.5b-instruct"
+    health.brain = "offline"
+    if mind::brainLive():
+        health.brain = "ready"
+    health.courses = mongoDb.count("courses")
+    health.decks = mongoDb.count("decks")
+    if health.courses < 0:
+        health.courses = 0
+    if health.decks < 0:
+        health.decks = 0
+    return health

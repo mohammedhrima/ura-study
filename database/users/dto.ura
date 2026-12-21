@@ -1,0 +1,15 @@
+struct UserDTO:
+    id i32
+    email String
+    passHash String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("email", Json::text(self.email))
+        return node
+
+operator = (left &UserDTO, right &UserDTO):
+    left.id = right.id
+    left.email = right.email
+    left.passHash = right.passHash

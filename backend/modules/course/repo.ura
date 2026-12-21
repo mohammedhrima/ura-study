@@ -1,0 +1,43 @@
+pub fn all() Promise<Array<Course>>:
+    doc Json = match mongoDb.find("courses", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Course>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("courses want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Course = Course::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    slug String,
+    title String,
+    subject String,
+    level String,
+    weeks i32,
+    lessons i32,
+    status String,
+    blurb String,
+    about String,
+    rating i32
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("slug", Json::text(slug))
+    doc.put("title", Json::text(title))
+    doc.put("subject", Json::text(subject))
+    doc.put("level", Json::text(level))
+    doc.put("weeks", Json::num(weeks as i64))
+    doc.put("lessons", Json::num(lessons as i64))
+    doc.put("status", Json::text(status))
+    doc.put("blurb", Json::text(blurb))
+    doc.put("about", Json::text(about))
+    doc.put("rating", Json::num(rating as i64))
+    return mongoDb.put("courses", doc)

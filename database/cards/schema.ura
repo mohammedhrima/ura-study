@@ -1,0 +1,14 @@
+fn create() Status:
+    match mongoDb.index("cards", "id", True):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("schema pending\n")
+        case ok():
+    match mongoDb.index("cards", "userId", False):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("schema pending\n")
+        case ok():
+    return mongoDb.index("cards", "deckId", False)

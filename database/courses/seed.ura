@@ -1,0 +1,23 @@
+fn seed() Status:
+    if mongoDb.count("courses") > 0:
+        return Status::ok()
+    rows Array<CourseDTO> = [
+        {id: 0, userId: 0, slug: "quiet-math", title: "Quiet Math", subject: "math", level: "start", weeks: 6, lessons: 18, status: "catalog", blurb: "Numbers without noise.", about: "A first desk for arithmetic and proofs.", rating: 5},
+        {id: 0, userId: 0, slug: "local-code", title: "Local Code", subject: "code", level: "start", weeks: 8, lessons: 24, status: "catalog", blurb: "Write on this machine.", about: "Small programs, clear traces.", rating: 5},
+        {id: 0, userId: 0, slug: "paper-logic", title: "Paper Logic", subject: "logic", level: "start", weeks: 5, lessons: 15, status: "catalog", blurb: "Arguments you can check.", about: "Tables, claims, and counterexamples.", rating: 4},
+        {id: 0, userId: 0, slug: "night-history", title: "Night History", subject: "history", level: "core", weeks: 7, lessons: 21, status: "catalog", blurb: "Events after dark.", about: "Short readings with a timeline.", rating: 4},
+        {id: 0, userId: 0, slug: "river-bio", title: "River Biology", subject: "biology", level: "core", weeks: 6, lessons: 16, status: "catalog", blurb: "Life at the water line.", about: "Cells, rivers, and field notes.", rating: 3},
+        {id: 0, userId: 0, slug: "desk-writing", title: "Desk Writing", subject: "writing", level: "start", weeks: 4, lessons: 12, status: "catalog", blurb: "A page, then a revision.", about: "Sentences that stay local.", rating: 4},
+        {id: 0, userId: 0, slug: "signal-physics", title: "Signal Physics", subject: "physics", level: "core", weeks: 8, lessons: 20, status: "catalog", blurb: "Waves you can sketch.", about: "Motion, light, and simple labs.", rating: 4},
+        {id: 0, userId: 0, slug: "shelf-memory", title: "Shelf Memory", subject: "memory", level: "core", weeks: 5, lessons: 14, status: "catalog", blurb: "How a desk remembers.", about: "Cards, returns, and spaced review.", rating: 5},
+        {id: 0, userId: 0, slug: "map-language", title: "Map Language", subject: "language", level: "start", weeks: 6, lessons: 18, status: "catalog", blurb: "Words with a place.", about: "Roots, phrases, and quiet drills.", rating: 3},
+        {id: 0, userId: 0, slug: "house-stats", title: "House Stats", subject: "stats", level: "core", weeks: 7, lessons: 19, status: "catalog", blurb: "Counts that stay honest.", about: "Rows, columns, and small samples.", rating: 4}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("courses", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

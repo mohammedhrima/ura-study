@@ -1,0 +1,93 @@
+struct User from DTO:
+    id i32
+    email String
+    passHash String
+    displayName String
+    bio String
+    desk String
+    createdAt i32
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("email", Json::text(self.email))
+        node.put("displayName", Json::text(self.displayName))
+        node.put("bio", Json::text(self.bio))
+        node.put("desk", Json::text(self.desk))
+        node.put("createdAt", Json::num(self.createdAt as i64))
+        return node
+
+    pub fn fromJson(doc Json) User:
+        return {
+            id: doc.numAt("id"),
+            email: doc.textAt("email"),
+            passHash: doc.textAt("passHash"),
+            displayName: doc.textAt("displayName"),
+            bio: doc.textAt("bio"),
+            desk: doc.textAt("desk"),
+            createdAt: doc.numAt("createdAt")
+        }
+
+    pub fn fromRow(row Strings) User:
+        return {
+            id: row[0].to<i32>(),
+            email: row[1],
+            passHash: row[2],
+            displayName: row[3],
+            bio: row[4],
+            desk: row[5],
+            createdAt: row[6].to<i32>()
+        }
+operator = (left &User, right &User):
+    left.id = right.id
+    left.email = right.email
+    left.passHash = right.passHash
+    left.displayName = right.displayName
+    left.bio = right.bio
+    left.desk = right.desk
+    left.createdAt = right.createdAt
+
+struct AuthDTO from DTO:
+    email String
+    password String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("email", Json::text(self.email))
+        node.put(
+            "password",
+            Json::text(self.password)
+        )
+        return node
+
+    pub fn fromJson(doc Json) AuthDTO:
+        return {
+            email: doc.field("email").asText(),
+            password: doc.field("password").asText()
+        }
+
+operator = (left &AuthDTO, right &AuthDTO):
+    left.email = right.email
+    left.password = right.password
+
+struct TokenDTO from DTO:
+    accessToken String
+    tokenType String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put(
+            "access_token",
+            Json::text(self.accessToken)
+        )
+        node.put(
+            "token_type",
+            Json::text(self.tokenType)
+        )
+        return node
+
+operator = (left &TokenDTO, right &TokenDTO):
+    left.accessToken = right.accessToken
+    left.tokenType = right.tokenType

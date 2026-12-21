@@ -1,0 +1,42 @@
+struct CourseDTO:
+    id i32
+    userId i32
+    slug String
+    title String
+    subject String
+    level String
+    weeks i32
+    lessons i32
+    status String
+    blurb String
+    about String
+    rating i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("slug", Json::text(self.slug))
+        node.put("title", Json::text(self.title))
+        node.put("subject", Json::text(self.subject))
+        node.put("level", Json::text(self.level))
+        node.put("weeks", Json::num(self.weeks as i64))
+        node.put("lessons", Json::num(self.lessons as i64))
+        node.put("status", Json::text(self.status))
+        node.put("blurb", Json::text(self.blurb))
+        node.put("about", Json::text(self.about))
+        node.put("rating", Json::num(self.rating as i64))
+        return node
+
+operator = (left &CourseDTO, right &CourseDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.slug = right.slug
+    left.title = right.title
+    left.subject = right.subject
+    left.level = right.level
+    left.weeks = right.weeks
+    left.lessons = right.lessons
+    left.status = right.status
+    left.blurb = right.blurb
+    left.about = right.about
+    left.rating = right.rating

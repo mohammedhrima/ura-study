@@ -1,0 +1,21 @@
+fn seed() Status:
+    if mongoDb.count("decks") > 0:
+        return Status::ok()
+    rows Array<DeckDTO> = [
+        {id: 0, userId: 0, courseId: 1, name: "Primes", cards: 12, due: 3, tone: "mint"},
+        {id: 0, userId: 0, courseId: 1, name: "Fractions", cards: 10, due: 2, tone: "leaf"},
+        {id: 0, userId: 0, courseId: 2, name: "Traces", cards: 14, due: 4, tone: "mint"},
+        {id: 0, userId: 0, courseId: 3, name: "Claims", cards: 8, due: 1, tone: "leaf"},
+        {id: 0, userId: 0, courseId: 6, name: "Verbs", cards: 16, due: 5, tone: "mint"},
+        {id: 0, userId: 0, courseId: 8, name: "Returns", cards: 9, due: 2, tone: "leaf"},
+        {id: 0, userId: 0, courseId: 9, name: "Roots", cards: 11, due: 3, tone: "mint"},
+        {id: 0, userId: 0, courseId: 10, name: "Samples", cards: 7, due: 1, tone: "leaf"}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("decks", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

@@ -1,0 +1,23 @@
+fn seed() Status:
+    if mongoDb.count("sources") > 0:
+        return Status::ok()
+    rows Array<SourceDTO> = [
+        {id: 0, userId: 0, title: "Desk Arithmetic", kind: "book", author: "Mira Sol", year: 2018, pages: 180, note: "Start here for Quiet Math."},
+        {id: 0, userId: 0, title: "Local Traces", kind: "note", author: "Jules Park", year: 2020, pages: 42, note: "How a small program reports itself."},
+        {id: 0, userId: 0, title: "Paper Claims", kind: "book", author: "Amina Cole", year: 2014, pages: 210, note: "Logic you can mark by hand."},
+        {id: 0, userId: 0, title: "After Dark", kind: "essay", author: "Noor Elahi", year: 2019, pages: 28, note: "A night history reading."},
+        {id: 0, userId: 0, title: "Water Line", kind: "book", author: "Ren Ito", year: 2016, pages: 260, note: "River biology field notes."},
+        {id: 0, userId: 0, title: "Revision Desk", kind: "note", author: "Eden Walsh", year: 2021, pages: 36, note: "Writing that stays on the page."},
+        {id: 0, userId: 0, title: "Sketch Waves", kind: "book", author: "Lina Hart", year: 2017, pages: 198, note: "Signal physics with drawings."},
+        {id: 0, userId: 0, title: "Return Cards", kind: "note", author: "Omar Said", year: 2022, pages: 24, note: "Spaced review on a shelf."},
+        {id: 0, userId: 0, title: "Place Words", kind: "book", author: "Sofia Marin", year: 2015, pages: 154, note: "Language with a map."},
+        {id: 0, userId: 0, title: "Honest Counts", kind: "essay", author: "Theo Lang", year: 2023, pages: 31, note: "Rows, columns, and samples."}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("sources", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

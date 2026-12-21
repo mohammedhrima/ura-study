@@ -1,0 +1,132 @@
+struct Chat from DTO:
+    id i32
+    userId i32
+    title String
+    pinned i32
+    archived i32
+    preview String
+    courseId i32
+    updatedAt i32
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put(
+            "userId",
+            Json::num(self.userId as i64)
+        )
+        node.put("title", Json::text(self.title))
+        node.put("pinned", Json::num(self.pinned as i64))
+        node.put("archived", Json::num(self.archived as i64))
+        node.put("preview", Json::text(self.preview))
+        node.put("courseId", Json::num(self.courseId as i64))
+        node.put("updatedAt", Json::num(self.updatedAt as i64))
+        return node
+
+    pub fn fromJson(doc Json) Chat:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            title: doc.textAt("title"),
+            pinned: doc.numAt("pinned"),
+            archived: doc.numAt("archived"),
+            preview: doc.textAt("preview"),
+            courseId: doc.numAt("courseId"),
+            updatedAt: doc.numAt("updatedAt")
+        }
+
+    pub fn fromRow(row Strings) Chat:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            title: row[2],
+            pinned: row[3].to<i32>(),
+            archived: row[4].to<i32>(),
+            preview: row[5],
+            courseId: row[6].to<i32>(),
+            updatedAt: row[7].to<i32>()
+        }
+operator = (left &Chat, right &Chat):
+    left.id = right.id
+    left.userId = right.userId
+    left.title = right.title
+    left.pinned = right.pinned
+    left.archived = right.archived
+    left.preview = right.preview
+    left.courseId = right.courseId
+    left.updatedAt = right.updatedAt
+
+struct TitleDTO from DTO:
+    title String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("title", Json::text(self.title))
+        return node
+
+    pub fn fromJson(doc Json) TitleDTO:
+        return {
+            title: doc.field("title").asText()
+        }
+
+operator = (left &TitleDTO, right &TitleDTO):
+    left.title = right.title
+
+struct AskDTO from DTO:
+    query String
+    chatId i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("query", Json::text(self.query))
+        node.put(
+            "chatId",
+            Json::num(self.chatId as i64)
+        )
+        return node
+
+    pub fn fromJson(doc Json) AskDTO:
+        return {
+            query: doc.field("query").asText(),
+            chatId: doc.field("chatId").asNum() as i32
+        }
+
+operator = (left &AskDTO, right &AskDTO):
+    left.query = right.query
+    left.chatId = right.chatId
+
+struct ReplyDTO from DTO:
+    response String
+    chatId i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put(
+            "response",
+            Json::text(self.response)
+        )
+        node.put(
+            "chatId",
+            Json::num(self.chatId as i64)
+        )
+        return node
+
+operator = (left &ReplyDTO, right &ReplyDTO):
+    left.response = right.response
+    left.chatId = right.chatId
+
+struct History from DTO:
+    messages Array<Message>
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put(
+            "messages",
+            jsonList<Message>(self.messages)
+        )
+        return node
+
+operator = (left &History, right &History):
+    left.messages = right.messages

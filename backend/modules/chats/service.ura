@@ -1,0 +1,218 @@
+fn lastChat() Promise<Chat>:
+    rows Array<Chat> = match Chat::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    if rows.size == 0:
+        return Promise::fail("no chat\n")
+    return Promise::ok(rows[rows.size - 1])
+
+fn listChats(userId i32) Promise<Array<Chat>>:
+    rows Array<Chat> = match Chat::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    mine Array<Chat>
+    for i in Range::new(0, rows.size):
+        if rows[i].userId == userId:
+            mine.push(rows[i])
+    return Promise::ok(mine)
+
+fn findChat(userId i32, chatId i32) Promise<Chat>:
+    rows Array<Chat> = match Chat::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    for i in Range::new(0, rows.size):
+        if rows[i].id == chatId and rows[i].userId == userId:
+            return Promise::ok(rows[i])
+    return Promise::fail("unknown chat\n")
+
+fn chatMessages(userId i32, chatId i32) Promise<Array<Message>>:
+    rows Array<Message> = match Message::all():
+                          case fail(e):
+                              return Promise::fail(e)
+                          case pending():
+                              return Promise::fail("pending\n")
+                          case ok(got):
+                              got
+    mine Array<Message>
+    for i in Range::new(0, rows.size):
+        if rows[i].userId == userId and rows[i].chatId == chatId:
+            mine.push(rows[i])
+    return Promise::ok(mine)
+
+fn makeChat(userId i32, title String) Promise<Chat>:
+    name String = title.trim()
+    if name.size == 0:
+        name = "New chat"
+    match Chat::add(userId, name):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    return lastChat()
+
+fn createChat(req &Request, userId i32) Promise<Chat>:
+    title String = "New chat"
+    match req.doc():
+        case ok(doc):
+            body TitleDTO = TitleDTO::fromJson(doc)
+            if body.title.size > 0:
+                title = body.title
+        case fail(_):
+        case pending():
+    return makeChat(userId, title)
+
+fn historyOf(userId i32, chatId i32) Promise<History>:
+    match findChat(userId, chatId):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+        case ok(_):
+    rows Array<Message> = match chatMessages(userId, chatId):
+                          case fail(e):
+                              return Promise::fail(e)
+                          case pending():
+                              return Promise::fail("pending\n")
+                          case ok(got):
+                              got
+    hist History
+    hist.messages = rows
+    return Promise::ok(hist)
+
+fn dropChat(userId i32, chatId i32) Status:
+    match findChat(userId, chatId):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("pending\n")
+        case ok(_):
+    cut Json = Json::object()
+    cut.put("chatId", Json::num(chatId as i64))
+    cut.put("userId", Json::num(userId as i64))
+    match mongoDb.drop("messages", cut):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("pending\n")
+        case ok():
+    gone Json = Json::object()
+    gone.put("id", Json::num(chatId as i64))
+    gone.put("userId", Json::num(userId as i64))
+    return mongoDb.drop("chats", gone)
+
+fn memoryOf(query String, history Array<Message>) String:
+    best1 String
+    best2 String
+    score1 f32 = 0.18
+    score2 f32 = 0.18
+    for i in Range::new(0, history.size):
+        row Message = history[i]
+        if row.role != "assistant":
+            continue
+        hit f32 = mind::scoreText(query, row.content)
+        if hit > score1:
+            best2 = best1
+            score2 = score1
+            best1 = row.content
+            score1 = hit
+        elif hit > score2:
+            best2 = row.content
+            score2 = hit
+    out String
+    if best1.size > 0:
+        out += "Related earlier reply: "
+        out += best1
+        out += "\n"
+    if best2.size > 0:
+        out += "Another earlier reply: "
+        out += best2
+        out += "\n"
+    return out
+
+fn systemOf(query String, history Array<Message>) String:
+    prompt String = "You are Study, a helpful general assistant. Answer clearly and stay on the user's question.\n"
+    prompt += memoryOf(query, history)
+    return prompt
+
+fn replyChat(userId i32, chatId i32, query String) Promise<String>:
+    text String = query.trim()
+    if text.size == 0:
+        return Promise::fail("type a message\n")
+    if text.size > 2000:
+        return Promise::fail("message is too long\n")
+    match findChat(userId, chatId):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+        case ok(_):
+    history Array<Message> = match chatMessages(userId, chatId):
+                             case fail(e):
+                                 return Promise::fail(e)
+                             case pending():
+                                 return Promise::fail("pending\n")
+                             case ok(got):
+                                 got
+    turns Array<Turn> = mind::turnsOf(history, text)
+    system String = systemOf(text, history)
+    answer String = match mind::askModel(turns, system):
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::fail("pending\n")
+                    case ok(got):
+                        got
+    match Message::add(userId, chatId, "user", text):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    match Message::add(userId, chatId, "assistant", answer):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    return Promise::ok(answer)
+
+fn chatAsk(req &Request, userId i32) Promise<ReplyDTO>:
+    doc Json = match req.doc():
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    body AskDTO = AskDTO::fromJson(doc)
+    chatId i32 = body.chatId
+    if chatId <= 0:
+        made Chat = match makeChat(userId, body.query):
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::fail("pending\n")
+                    case ok(got):
+                        got
+        chatId = made.id
+    answer String = match replyChat(userId, chatId, body.query):
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::fail("pending\n")
+                    case ok(got):
+                        got
+    reply ReplyDTO
+    reply.response = answer
+    reply.chatId = chatId
+    return Promise::ok(reply)

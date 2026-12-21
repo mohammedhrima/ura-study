@@ -1,0 +1,173 @@
+use "@/core"
+use "@/cstd"
+use "@/http"
+use "@/json"
+use "@/test"
+
+client Client = Client::tcp("127.0.0.1", 8090)
+authToken String
+
+fn fetch(path String) Promise<Reply>:
+    return client.get(path)
+
+fn send(path String, body Json) Promise<Reply>:
+    return client.post(path, body)
+
+fn alive() bool:
+    match fetch("/api/health"):
+        case ok(reply):
+            return (reply.status as i32) == 200
+        case fail(_):
+            return False
+        case pending():
+            return False
+    return False
+
+fn boot() Promise<Process>:
+    proc Process = match Process::new():
+                   case fail(e):
+                       return Promise::fail(e)
+                   case pending():
+                       return Promise::fail("fork pending\n")
+                   case ok(got):
+                       got
+    if proc.isChild():
+        match run("LD_LIBRARY_PATH=native:$LD_LIBRARY_PATH ./app >/tmp/study-test.log 2>&1"):
+            case fail(_):
+                exit(1)
+            case pending():
+                exit(1)
+            case ok(_):
+                exit(0)
+        exit(1)
+    for i in Range::new(0, 40):
+        if alive():
+            return Promise::ok(proc)
+        time::sleep(250)
+    proc.kill(cstd::SIGTERM)
+    return Promise::fail("server did not start on 8090\n")
+
+fn page(name String, path String, part String):
+    match fetch(path):
+        case fail(e):
+            test::fail(name, e.trim())
+        case pending():
+            test::fail(name, "pending")
+        case ok(reply):
+            test::holds(name, reply.body, part)
+
+fn slurp(path String) String:
+    file File = match File::open(path):
+                case fail(_):
+                    empty String
+                    return empty
+                case pending():
+                    empty String
+                    return empty
+                case ok(got):
+                    got
+    text String = match file.readfull():
+                  case fail(_):
+                      empty String
+                      return empty
+                  case pending():
+                      empty String
+                      return empty
+                  case ok(got):
+                      got
+    return text
+
+started bool = False
+kid Process
+if not alive():
+    kid = match boot():
+          case fail(e):
+              io::err(e.chars())
+              return 1
+          case pending():
+              io::err("boot pending\n")
+              return 1
+          case ok(got):
+              got
+    started = True
+
+page("home", "/", "Study")
+page("health", "/api/health", "\"status\":\"ok\"")
+page("docs", "/docs", "API docs")
+page("docs-json", "/docs.json", "AuthDTO")
+page("courses", "/api/courses", "Quiet Math")
+page("decks", "/api/decks", "Primes")
+page("cards", "/api/cards", "What is a prime?")
+page("sources", "/api/sources", "Desk Arithmetic")
+page("topics", "/api/topics", "math")
+page("stats", "/api/stats", "\"courses\"")
+
+stamp String = $"{time::now()}"
+email String = $"u{stamp}@study.local"
+signup Json = Json::object()
+signup.put("email", Json::text(email))
+signup.put("password", Json::text("password1"))
+match send("/api/auth/signup", signup):
+    case fail(e):
+        test::fail("signup", e.trim())
+    case pending():
+        test::fail("signup", "pending")
+    case ok(reply):
+        test::holds("signup", reply.body, "access_token")
+        doc Json = match reply.json():
+                   case fail(_):
+                       Json::nil()
+                   case pending():
+                       Json::nil()
+                   case ok(got):
+                       got
+        authToken = doc.field("access_token").asText()
+
+login Json = Json::object()
+login.put("email", Json::text(email))
+login.put("password", Json::text("password1"))
+match send("/api/auth/login", login):
+    case fail(e):
+        test::fail("login", e.trim())
+    case pending():
+        test::fail("login", "pending")
+    case ok(reply):
+        test::holds("login", reply.body, "access_token")
+
+chat Json = Json::object()
+chat.put("query", Json::text("Say hello in one short sentence."))
+chat.put("chatId", Json::num(0))
+match send("/api/chat", chat):
+    case fail(e):
+        test::fail("chat-guest", e.trim())
+    case pending():
+        test::fail("chat-guest", "pending")
+    case ok(reply):
+        test::holds("chat-guest", reply.body, "sign in first")
+
+if authToken.size > 0:
+    match run("printf '%s' '{\"query\":\"Say hello in one short sentence.\",\"chatId\":0}' > /tmp/study-chat-body.json"):
+        case fail(e):
+            test::fail("chat-body", e.trim())
+        case pending():
+            test::fail("chat-body", "pending")
+        case ok(_):
+    cmd String = $"curl -s -H 'Authorization: Bearer {authToken}' -H 'Content-Type: application/json' --data-binary @/tmp/study-chat-body.json http://127.0.0.1:8090/api/chat > /tmp/study-chat.json"
+    match run(cmd):
+        case fail(e):
+            test::fail("chat", e.trim())
+        case pending():
+            test::fail("chat", "pending")
+        case ok(_):
+            test::holds("chat", slurp("/tmp/study-chat.json"), "response")
+else:
+    test::fail("token", "missing")
+
+if started:
+    kid.kill(cstd::SIGTERM)
+    match kid.wait():
+        case fail(_):
+        case pending():
+        case ok(_):
+
+return test::finish()

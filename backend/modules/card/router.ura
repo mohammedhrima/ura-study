@@ -1,0 +1,117 @@
+fn routes() Http:
+    app Http
+
+    app.get("/api/cards", req &Request) Response:
+        rows Array<Card> = match listCards(viewerId(req)):
+                           case fail(e):
+                               fail JsonReply = JsonReply::fail(e.trim())
+                               return Response::internalError().reply(&fail)
+                           case pending():
+                               fail JsonReply = JsonReply::fail("pending")
+                               return Response::internalError().reply(&fail)
+                           case ok(got):
+                               got
+        return Response::ok().json(jsonList<Card>(rows))
+
+    app.docList<Card>("/api/cards")
+
+    app.get("/api/cards/:id", req &Request) Response:
+        id i32 = req.param("id").to<i32>()
+        row Card = match findCard(viewerId(req), id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(row.json())
+
+    empty Json = Json::object()
+    sample Card
+    app.doc("GET", "/api/cards/:id", "", "Card", empty, sample.json())
+
+    app.post("/api/cards", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        doc Json = match req.doc():
+                   case fail(e):
+                       fail JsonReply = JsonReply::fail(e.trim())
+                       return Response::badRequest().reply(&fail)
+                   case pending():
+                       fail JsonReply = JsonReply::fail("pending")
+                       return Response::internalError().reply(&fail)
+                   case ok(got):
+                       got
+        body Card = Card::fromJson(doc)
+        if body.front.trim().size == 0:
+            fail JsonReply = JsonReply::fail("need a title")
+            return Response::badRequest().reply(&fail)
+        match Card::add(user.id, body.deckId, body.front, body.back, body.ease, body.due):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        made Card = match lastCard():
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::internalError().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(made.json())
+
+    app.doc("POST", "/api/cards", "Card", "Card", sample.json(), sample.json())
+
+    app.delete("/api/cards/:id", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        id i32 = req.param("id").to<i32>()
+        row Card = match findCard(user.id, id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        if row.userId != user.id:
+            fail JsonReply = JsonReply::fail("house rows stay")
+            return Response::badRequest().reply(&fail)
+        cut Json = Json::object()
+        cut.put("id", Json::num(id as i64))
+        cut.put("userId", Json::num(user.id as i64))
+        match mongoDb.drop("cards", cut):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        ok JsonReply = JsonReply::ok()
+        return Response::ok().reply(&ok)
+
+    okDoc Json = Json::object()
+    okDoc.put("ok", Json::flag(True))
+    app.doc("DELETE", "/api/cards/:id", "", "JsonReply", empty, okDoc)
+    return app

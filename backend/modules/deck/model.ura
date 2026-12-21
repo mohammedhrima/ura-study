@@ -1,0 +1,51 @@
+struct Deck from DTO:
+    id i32
+    userId i32
+    courseId i32
+    name String
+    cards i32
+    due i32
+    tone String
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("courseId", Json::num(self.courseId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("cards", Json::num(self.cards as i64))
+        node.put("due", Json::num(self.due as i64))
+        node.put("tone", Json::text(self.tone))
+        return node
+
+    pub fn fromJson(doc Json) Deck:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            courseId: doc.numAt("courseId"),
+            name: doc.textAt("name"),
+            cards: doc.numAt("cards"),
+            due: doc.numAt("due"),
+            tone: doc.textAt("tone")
+        }
+
+    pub fn fromRow(row Strings) Deck:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            courseId: row[2].to<i32>(),
+            name: row[3],
+            cards: row[4].to<i32>(),
+            due: row[5].to<i32>(),
+            tone: row[6]
+        }
+operator = (left &Deck, right &Deck):
+    left.id = right.id
+    left.userId = right.userId
+    left.courseId = right.courseId
+    left.name = right.name
+    left.cards = right.cards
+    left.due = right.due
+    left.tone = right.tone

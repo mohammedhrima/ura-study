@@ -1,0 +1,92 @@
+brain Ai
+
+fn openBrain() bool:
+    if brain.ready():
+        return True
+    brain = match Ai::llama(MODELPATH):
+            case fail(_):
+                return False
+            case pending():
+                return False
+            case ok(got):
+                got
+    brain.system = "You are Study, a helpful general assistant. Answer clearly and stay on the user's question."
+    brain.tokens = 160
+    return brain.ready()
+
+fn closeBrain():
+    drop Status = brain.close()
+
+fn brainLive() bool:
+    return brain.ready()
+
+fn turnsOf(history Array<Message>, query String) Array<Turn>:
+    turns Array<Turn>
+    for i in Range::new(0, history.size):
+        row Message = history[i]
+        turn Turn
+        turn.role = row.role
+        turn.content = row.content
+        if turn.role.size == 0:
+            turn.role = "user"
+        turns.push(turn)
+    last Turn
+    last.role = "user"
+    last.content = query
+    turns.push(last)
+    return turns
+
+fn askBrain(turns Array<Turn>) Promise<String>:
+    if not brainLive():
+        if not openBrain():
+            return Promise::fail("brain is offline\n")
+    return brain.chat(turns)
+
+fn embedText(text String, dim i32) Array<f32>:
+    out Array<f32>
+    i i32 = 0
+    while i < dim:
+        out.push(0.0)
+        i += 1
+    if text.size == 0:
+        return out
+    h i64 = 2166136261
+    for n in Range::new(0, text.size):
+        c i64 = text.data[n] as i64
+        if c >= 65 and c <= 90:
+            c = c - 65 + 97
+        h = h ^ c
+        h = h * 16777619
+        if h < 0:
+            h = 0 - h
+        slot i32 = (h % (dim as i64)) as i32
+        out[slot] = out[slot] + 1.0
+        slot2 i32 = ((h >> 8) % (dim as i64)) as i32
+        out[slot2] = out[slot2] + 0.5
+    nrm f32 = 0.0
+    for n in Range::new(0, dim):
+        nrm = nrm + out[n] * out[n]
+    if nrm > 0.0:
+        scale f32 = 1.0 / cstd::sqrt(nrm as f64) as f32
+        for n in Range::new(0, dim):
+            out[n] = out[n] * scale
+    return out
+
+fn scoreText(left String, right String) f32:
+    a Array<f32> = embedText(left, 64)
+    b Array<f32> = embedText(right, 64)
+    dot f32 = 0.0
+    for i in Range::new(0, 64):
+        dot = dot + a[i] * b[i]
+    return dot
+
+fn askOllama(turns Array<Turn>, system String) Promise<String>:
+    mind Ai = Ai::ollama(OLLAMAHOST, OLLAMAPORT, OLLAMAMODEL)
+    mind.system = system
+    return mind.chat(turns)
+
+fn askModel(turns Array<Turn>, system String) Promise<String>:
+    if brainLive() or openBrain():
+        brain.system = system
+        return askBrain(turns)
+    return askOllama(turns, system)

@@ -1,0 +1,21 @@
+struct MessageDTO:
+    id i32
+    userId i32
+    chatId i32
+    role String
+    content String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("chatId", Json::num(self.chatId as i64))
+        node.put("role", Json::text(self.role))
+        node.put("content", Json::text(self.content))
+        return node
+
+operator = (left &MessageDTO, right &MessageDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.chatId = right.chatId
+    left.role = right.role
+    left.content = right.content

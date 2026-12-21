@@ -1,0 +1,44 @@
+struct Session from DTO:
+    id i32
+    userId i32
+    token String
+    createdAt i32
+    agent String
+
+    use "./sessions"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put(
+            "userId",
+            Json::num(self.userId as i64)
+        )
+        node.put("createdAt", Json::num(self.createdAt as i64))
+        node.put("agent", Json::text(self.agent))
+        return node
+
+    pub fn fromJson(doc Json) Session:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            token: doc.textAt("token"),
+            createdAt: doc.numAt("createdAt"),
+            agent: doc.textAt("agent")
+        }
+
+    pub fn fromRow(row Strings) Session:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            token: row[2],
+            createdAt: 0,
+            agent: ""
+        }
+
+operator = (left &Session, right &Session):
+    left.id = right.id
+    left.userId = right.userId
+    left.token = right.token
+    left.createdAt = right.createdAt
+    left.agent = right.agent

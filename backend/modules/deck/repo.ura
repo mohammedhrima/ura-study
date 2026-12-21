@@ -1,0 +1,33 @@
+pub fn all() Promise<Array<Deck>>:
+    doc Json = match mongoDb.find("decks", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Deck>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("decks want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Deck = Deck::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    courseId i32,
+    name String,
+    cards i32,
+    due i32,
+    tone String
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("courseId", Json::num(courseId as i64))
+    doc.put("name", Json::text(name))
+    doc.put("cards", Json::num(cards as i64))
+    doc.put("due", Json::num(due as i64))
+    doc.put("tone", Json::text(tone))
+    return mongoDb.put("decks", doc)

@@ -1,0 +1,5 @@
+fn nameFromEmail(email String) String:
+    at i32 = email.find("@")
+    if at <= 0:
+        return email
+    return email.substr(0, at)

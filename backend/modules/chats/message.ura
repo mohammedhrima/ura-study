@@ -1,0 +1,57 @@
+struct Message from DTO:
+    id i32
+    userId i32
+    chatId i32
+    role String
+    content String
+    tokens i32
+    createdAt i32
+
+    use "./messages"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put(
+            "chatId",
+            Json::num(self.chatId as i64)
+        )
+        node.put("role", Json::text(self.role))
+        node.put(
+            "content",
+            Json::text(self.content)
+        )
+        node.put("tokens", Json::num(self.tokens as i64))
+        node.put("createdAt", Json::num(self.createdAt as i64))
+        return node
+
+    pub fn fromJson(doc Json) Message:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            chatId: doc.numAt("chatId"),
+            role: doc.textAt("role"),
+            content: doc.textAt("content"),
+            tokens: doc.numAt("tokens"),
+            createdAt: doc.numAt("createdAt")
+        }
+
+    pub fn fromRow(row Strings) Message:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            chatId: row[2].to<i32>(),
+            role: row[3],
+            content: row[4],
+            tokens: 0,
+            createdAt: 0
+        }
+
+operator = (left &Message, right &Message):
+    left.id = right.id
+    left.userId = right.userId
+    left.chatId = right.chatId
+    left.role = right.role
+    left.content = right.content
+    left.tokens = right.tokens
+    left.createdAt = right.createdAt

@@ -1,0 +1,5 @@
+use "./model"
+
+mod course:
+    use "./service"
+    use "./router"

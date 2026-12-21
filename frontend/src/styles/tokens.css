@@ -1,0 +1,46 @@
+:root {
+  --background: #0c1110;
+  --foreground: #eef6f1;
+  --card: #121917;
+  --surface-subtle: rgba(238, 246, 241, 0.04);
+  --muted-foreground: #9aada3;
+  --primary: #8fd4ad;
+  --primary-hover: #a6e0bf;
+  --primary-foreground: #102016;
+  --border: rgba(238, 246, 241, 0.12);
+  --input: rgba(238, 246, 241, 0.16);
+  --ring: rgba(143, 212, 173, 0.55);
+  --error: #f0b2a4;
+  --error-subtle: rgba(160, 62, 48, 0.18);
+
+  --bg: var(--background);
+  --fg: var(--foreground);
+  --dim: var(--muted-foreground);
+  --line: var(--border);
+  --gold: var(--primary);
+  --gold-ink: var(--primary-foreground);
+  --warn: var(--error);
+
+  --font-sans: Outfit, system-ui, sans-serif;
+  --font-display: Fraunces, serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --control-h: 44px;
+  --duration-fast: 120ms;
+}

@@ -1,0 +1,158 @@
+fn routes() Http:
+    app Http
+
+    app.get("/api/chats", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        rows Array<Chat> = match listChats(user.id):
+                           case fail(e):
+                               fail JsonReply = JsonReply::fail(e.trim())
+                               return Response::internalError().reply(&fail)
+                           case pending():
+                               fail JsonReply = JsonReply::fail("pending")
+                               return Response::internalError().reply(&fail)
+                           case ok(got):
+                               got
+        return Response::ok().json(jsonList<Chat>(rows))
+
+    app.docList<Chat>("/api/chats")
+
+    app.post("/api/chats", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        chat Chat = match createChat(req, user.id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::badRequest().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(chat.json())
+
+    title TitleDTO
+    made Chat
+    app.doc(
+        "POST",
+        "/api/chats",
+        "TitleDTO",
+        "Chat",
+        title.json(),
+        made.json()
+    )
+
+    app.get("/api/chats/:id", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        chatId i32 = req.param("id").to<i32>()
+        hist History = match historyOf(user.id, chatId):
+                       case fail(e):
+                           fail JsonReply = JsonReply::fail(e.trim())
+                           return Response::notFound().reply(&fail)
+                       case pending():
+                           fail JsonReply = JsonReply::fail("pending")
+                           return Response::internalError().reply(&fail)
+                       case ok(got):
+                           got
+        return Response::ok().json(hist.json())
+
+    sample Message
+    shown History
+    shown.messages.push(sample)
+    empty Json = Json::object()
+    app.doc(
+        "GET",
+        "/api/chats/:id",
+        "",
+        "History",
+        empty,
+        shown.json()
+    )
+
+    app.delete("/api/chats/:id", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        chatId i32 = req.param("id").to<i32>()
+        match dropChat(user.id, chatId):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::badRequest().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        ok JsonReply = JsonReply::ok()
+        return Response::ok().reply(&ok)
+
+    okDoc Json = Json::object()
+    okDoc.put("ok", Json::flag(True))
+    failDoc Json = Json::object()
+    failDoc.put("error", Json::text("reason"))
+    replyDoc Json = Json::array()
+    replyDoc.add(okDoc)
+    replyDoc.add(failDoc)
+    app.doc(
+        "DELETE",
+        "/api/chats/:id",
+        "",
+        "JsonReply",
+        empty,
+        replyDoc
+    )
+
+    app.post("/api/chat", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        gotReply ReplyDTO = match chatAsk(req, user.id):
+                          case fail(e):
+                              fail JsonReply = JsonReply::fail(e.trim())
+                              return Response::badRequest().reply(&fail)
+                          case pending():
+                              fail JsonReply = JsonReply::fail("pending")
+                              return Response::internalError().reply(&fail)
+                          case ok(got):
+                              got
+        return Response::ok().json(gotReply.json())
+
+    askBody AskDTO
+    shownReply ReplyDTO
+    app.doc(
+        "POST",
+        "/api/chat",
+        "AskDTO",
+        "ReplyDTO",
+        askBody.json(),
+        shownReply.json()
+    )
+    return app

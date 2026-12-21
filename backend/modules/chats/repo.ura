@@ -1,0 +1,27 @@
+pub fn all() Promise<Array<Chat>>:
+    doc Json = match mongoDb.find("chats", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Chat>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("chats want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Chat = Chat::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(userId i32, title String) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("title", Json::text(title))
+    doc.put("pinned", Json::num(0))
+    doc.put("archived", Json::num(0))
+    doc.put("preview", Json::text(title))
+    doc.put("courseId", Json::num(0))
+    doc.put("updatedAt", Json::num(time::now()))
+    return mongoDb.put("chats", doc)

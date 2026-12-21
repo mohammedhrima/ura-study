@@ -1,0 +1,35 @@
+pub fn all() Promise<Array<Source>>:
+    doc Json = match mongoDb.find("sources", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Source>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("sources want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Source = Source::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    title String,
+    kind String,
+    author String,
+    year i32,
+    pages i32,
+    note String
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("title", Json::text(title))
+    doc.put("kind", Json::text(kind))
+    doc.put("author", Json::text(author))
+    doc.put("year", Json::num(year as i64))
+    doc.put("pages", Json::num(pages as i64))
+    doc.put("note", Json::text(note))
+    return mongoDb.put("sources", doc)

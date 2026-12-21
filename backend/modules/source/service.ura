@@ -1,0 +1,48 @@
+fn lastSource() Promise<Source>:
+    rows Array<Source> = match Source::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    if rows.size == 0:
+        return Promise::fail("no source\n")
+    return Promise::ok(rows[rows.size - 1])
+
+fn viewerId(req &Request) i32:
+    match auth::currentUser(req):
+        case ok(user):
+            return user.id
+        case fail(_):
+            return 0
+        case pending():
+            return 0
+    return 0
+
+fn listSources(userId i32) Promise<Array<Source>>:
+    rows Array<Source> = match Source::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    mine Array<Source>
+    for i in Range::new(0, rows.size):
+        if rows[i].userId == 0 or rows[i].userId == userId:
+            mine.push(rows[i])
+    return Promise::ok(mine)
+
+fn findSource(userId i32, id i32) Promise<Source>:
+    rows Array<Source> = match Source::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    for i in Range::new(0, rows.size):
+        if rows[i].id == id and (rows[i].userId == 0 or rows[i].userId == userId):
+            return Promise::ok(rows[i])
+    return Promise::fail("unknown source\n")

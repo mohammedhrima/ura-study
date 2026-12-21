@@ -1,0 +1,16 @@
+struct SessionDTO:
+    id i32
+    userId i32
+    token String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("token", Json::text(self.token))
+        return node
+
+operator = (left &SessionDTO, right &SessionDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.token = right.token

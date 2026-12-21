@@ -1,0 +1,46 @@
+struct StatsDTO from DTO:
+    users i32
+    sessions i32
+    chats i32
+    messages i32
+    courses i32
+    decks i32
+    cards i32
+    sources i32
+    topics i32
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("users", Json::num(self.users as i64))
+        node.put("sessions", Json::num(self.sessions as i64))
+        node.put("chats", Json::num(self.chats as i64))
+        node.put("messages", Json::num(self.messages as i64))
+        node.put("courses", Json::num(self.courses as i64))
+        node.put("decks", Json::num(self.decks as i64))
+        node.put("cards", Json::num(self.cards as i64))
+        node.put("sources", Json::num(self.sources as i64))
+        node.put("topics", Json::num(self.topics as i64))
+        return node
+
+    pub fn fromRow(row Strings) StatsDTO:
+        return {
+            users: row[0].to<i32>(),
+            sessions: row[1].to<i32>(),
+            chats: row[2].to<i32>(),
+            messages: row[3].to<i32>(),
+            courses: row[4].to<i32>(),
+            decks: row[5].to<i32>(),
+            cards: row[6].to<i32>(),
+            sources: row[7].to<i32>(),
+            topics: row[8].to<i32>()
+        }
+operator = (left &StatsDTO, right &StatsDTO):
+    left.users = right.users
+    left.sessions = right.sessions
+    left.chats = right.chats
+    left.messages = right.messages
+    left.courses = right.courses
+    left.decks = right.decks
+    left.cards = right.cards
+    left.sources = right.sources
+    left.topics = right.topics

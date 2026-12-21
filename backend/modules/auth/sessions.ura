@@ -1,0 +1,24 @@
+pub fn all() Promise<Array<Session>>:
+    doc Json = match mongoDb.find("sessions", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Session>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("sessions want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Session = Session::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(userId i32, token String) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("token", Json::text(token))
+    doc.put("createdAt", Json::num(time::now()))
+    doc.put("agent", Json::text("web"))
+    return mongoDb.put("sessions", doc)

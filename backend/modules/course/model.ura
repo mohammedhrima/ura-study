@@ -1,0 +1,76 @@
+struct Course from DTO:
+    id i32
+    userId i32
+    slug String
+    title String
+    subject String
+    level String
+    weeks i32
+    lessons i32
+    status String
+    blurb String
+    about String
+    rating i32
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("slug", Json::text(self.slug))
+        node.put("title", Json::text(self.title))
+        node.put("subject", Json::text(self.subject))
+        node.put("level", Json::text(self.level))
+        node.put("weeks", Json::num(self.weeks as i64))
+        node.put("lessons", Json::num(self.lessons as i64))
+        node.put("status", Json::text(self.status))
+        node.put("blurb", Json::text(self.blurb))
+        node.put("about", Json::text(self.about))
+        node.put("rating", Json::num(self.rating as i64))
+        return node
+
+    pub fn fromJson(doc Json) Course:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            slug: doc.textAt("slug"),
+            title: doc.textAt("title"),
+            subject: doc.textAt("subject"),
+            level: doc.textAt("level"),
+            weeks: doc.numAt("weeks"),
+            lessons: doc.numAt("lessons"),
+            status: doc.textAt("status"),
+            blurb: doc.textAt("blurb"),
+            about: doc.textAt("about"),
+            rating: doc.numAt("rating")
+        }
+
+    pub fn fromRow(row Strings) Course:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            slug: row[2],
+            title: row[3],
+            subject: row[4],
+            level: row[5],
+            weeks: row[6].to<i32>(),
+            lessons: row[7].to<i32>(),
+            status: row[8],
+            blurb: row[9],
+            about: row[10],
+            rating: row[11].to<i32>()
+        }
+operator = (left &Course, right &Course):
+    left.id = right.id
+    left.userId = right.userId
+    left.slug = right.slug
+    left.title = right.title
+    left.subject = right.subject
+    left.level = right.level
+    left.weeks = right.weeks
+    left.lessons = right.lessons
+    left.status = right.status
+    left.blurb = right.blurb
+    left.about = right.about
+    left.rating = right.rating

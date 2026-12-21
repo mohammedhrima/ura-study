@@ -1,0 +1,29 @@
+pub fn all() Promise<Array<Topic>>:
+    doc Json = match mongoDb.find("topics", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<Topic>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("topics want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row Topic = Topic::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(
+    userId i32,
+    name String,
+    hue i32,
+    weight i32
+) Status:
+    doc Json = Json::object()
+    doc.put("userId", Json::num(userId as i64))
+    doc.put("name", Json::text(name))
+    doc.put("hue", Json::num(hue as i64))
+    doc.put("weight", Json::num(weight as i64))
+    return mongoDb.put("topics", doc)

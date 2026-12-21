@@ -1,0 +1,27 @@
+struct DeckDTO:
+    id i32
+    userId i32
+    courseId i32
+    name String
+    cards i32
+    due i32
+    tone String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("courseId", Json::num(self.courseId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("cards", Json::num(self.cards as i64))
+        node.put("due", Json::num(self.due as i64))
+        node.put("tone", Json::text(self.tone))
+        return node
+
+operator = (left &DeckDTO, right &DeckDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.courseId = right.courseId
+    left.name = right.name
+    left.cards = right.cards
+    left.due = right.due
+    left.tone = right.tone

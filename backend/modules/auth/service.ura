@@ -1,0 +1,131 @@
+fn lastUser() Promise<User>:
+    rows Array<User> = match User::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    if rows.size == 0:
+        return Promise::fail("no user\n")
+    return Promise::ok(rows[rows.size - 1])
+
+fn findEmail(email String) Promise<User>:
+    rows Array<User> = match User::all():
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("pending\n")
+                       case ok(got):
+                           got
+    for i in Range::new(0, rows.size):
+        if rows[i].email == email:
+            return Promise::ok(rows[i])
+    return Promise::fail("unknown user\n")
+
+fn findToken(token String) Promise<User>:
+    if token.size == 0:
+        return Promise::fail("missing token\n")
+    rows Array<Session> = match Session::all():
+                          case fail(e):
+                              return Promise::fail(e)
+                          case pending():
+                              return Promise::fail("pending\n")
+                          case ok(got):
+                              got
+    userId i32 = 0
+    for i in Range::new(0, rows.size):
+        if rows[i].token == token:
+            userId = rows[i].userId
+    if userId <= 0:
+        return Promise::fail("unknown session\n")
+    users Array<User> = match User::all():
+                        case fail(e):
+                            return Promise::fail(e)
+                        case pending():
+                            return Promise::fail("pending\n")
+                        case ok(got):
+                            got
+    for i in Range::new(0, users.size):
+        if users[i].id == userId:
+            return Promise::ok(users[i])
+    return Promise::fail("unknown user\n")
+
+fn currentUser(req &Request) Promise<User>:
+    return findToken(req.session("studyToken"))
+
+fn signup(req &Request) Promise<String>:
+    doc Json = match req.doc():
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    body AuthDTO = AuthDTO::fromJson(doc)
+    email String = body.email.trim().lower()
+    pass String = body.password
+    if email.find("@") < 0:
+        return Promise::fail("bad email\n")
+    if pass.size < 8:
+        return Promise::fail("password wants 8 chars\n")
+    taken bool = False
+    match findEmail(email):
+        case ok(_):
+            taken = True
+        case fail(_):
+        case pending():
+    if taken:
+        return Promise::fail("email already registered\n")
+    salt String = newSalt()
+    match User::add(email, hashPass(pass, salt)):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    user User = match lastUser():
+                case fail(e):
+                    return Promise::fail(e)
+                case pending():
+                    return Promise::fail("pending\n")
+                case ok(got):
+                    got
+    token String = newToken()
+    match Session::add(user.id, token):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    return Promise::ok(token)
+
+fn login(req &Request) Promise<String>:
+    doc Json = match req.doc():
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    body AuthDTO = AuthDTO::fromJson(doc)
+    email String = body.email.trim().lower()
+    pass String = body.password
+    user User = match findEmail(email):
+                case fail(_):
+                    return Promise::fail("invalid email or password\n")
+                case pending():
+                    return Promise::fail("pending\n")
+                case ok(got):
+                    got
+    at i32 = user.passHash.find("$")
+    if at < 0:
+        return Promise::fail("invalid email or password\n")
+    salt String = user.passHash.substr(0, at)
+    if hashPass(pass, salt) != user.passHash:
+        return Promise::fail("invalid email or password\n")
+    token String = newToken()
+    match Session::add(user.id, token):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("pending\n")
+    return Promise::ok(token)

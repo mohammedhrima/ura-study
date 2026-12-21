@@ -1,0 +1,23 @@
+fn seed() Status:
+    if mongoDb.count("topics") > 0:
+        return Status::ok()
+    rows Array<TopicDTO> = [
+        {id: 0, userId: 0, name: "math", hue: 140, weight: 8},
+        {id: 0, userId: 0, name: "code", hue: 160, weight: 9},
+        {id: 0, userId: 0, name: "logic", hue: 90, weight: 6},
+        {id: 0, userId: 0, name: "history", hue: 30, weight: 5},
+        {id: 0, userId: 0, name: "biology", hue: 120, weight: 4},
+        {id: 0, userId: 0, name: "writing", hue: 48, weight: 7},
+        {id: 0, userId: 0, name: "physics", hue: 200, weight: 6},
+        {id: 0, userId: 0, name: "memory", hue: 70, weight: 8},
+        {id: 0, userId: 0, name: "language", hue: 18, weight: 5},
+        {id: 0, userId: 0, name: "stats", hue: 180, weight: 7}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("topics", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

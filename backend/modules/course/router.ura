@@ -1,0 +1,117 @@
+fn routes() Http:
+    app Http
+
+    app.get("/api/courses", req &Request) Response:
+        rows Array<Course> = match listCourses(viewerId(req)):
+                           case fail(e):
+                               fail JsonReply = JsonReply::fail(e.trim())
+                               return Response::internalError().reply(&fail)
+                           case pending():
+                               fail JsonReply = JsonReply::fail("pending")
+                               return Response::internalError().reply(&fail)
+                           case ok(got):
+                               got
+        return Response::ok().json(jsonList<Course>(rows))
+
+    app.docList<Course>("/api/courses")
+
+    app.get("/api/courses/:id", req &Request) Response:
+        id i32 = req.param("id").to<i32>()
+        row Course = match findCourse(viewerId(req), id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(row.json())
+
+    empty Json = Json::object()
+    sample Course
+    app.doc("GET", "/api/courses/:id", "", "Course", empty, sample.json())
+
+    app.post("/api/courses", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        doc Json = match req.doc():
+                   case fail(e):
+                       fail JsonReply = JsonReply::fail(e.trim())
+                       return Response::badRequest().reply(&fail)
+                   case pending():
+                       fail JsonReply = JsonReply::fail("pending")
+                       return Response::internalError().reply(&fail)
+                   case ok(got):
+                       got
+        body Course = Course::fromJson(doc)
+        if body.title.trim().size == 0:
+            fail JsonReply = JsonReply::fail("need a title")
+            return Response::badRequest().reply(&fail)
+        match Course::add(user.id, body.slug, body.title, body.subject, body.level, body.weeks, body.lessons, body.status, body.blurb, body.about, body.rating):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        made Course = match lastCourse():
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::internalError().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        return Response::ok().json(made.json())
+
+    app.doc("POST", "/api/courses", "Course", "Course", sample.json(), sample.json())
+
+    app.delete("/api/courses/:id", req &Request) Response:
+        user User = match auth::currentUser(req):
+                    case fail(_):
+                        return deny()
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        id i32 = req.param("id").to<i32>()
+        row Course = match findCourse(user.id, id):
+                    case fail(e):
+                        fail JsonReply = JsonReply::fail(e.trim())
+                        return Response::notFound().reply(&fail)
+                    case pending():
+                        fail JsonReply = JsonReply::fail("pending")
+                        return Response::internalError().reply(&fail)
+                    case ok(got):
+                        got
+        if row.userId != user.id:
+            fail JsonReply = JsonReply::fail("house rows stay")
+            return Response::badRequest().reply(&fail)
+        cut Json = Json::object()
+        cut.put("id", Json::num(id as i64))
+        cut.put("userId", Json::num(user.id as i64))
+        match mongoDb.drop("courses", cut):
+            case fail(e):
+                fail JsonReply = JsonReply::fail(e.trim())
+                return Response::internalError().reply(&fail)
+            case pending():
+                fail JsonReply = JsonReply::fail("pending")
+                return Response::internalError().reply(&fail)
+            case ok():
+        ok JsonReply = JsonReply::ok()
+        return Response::ok().reply(&ok)
+
+    okDoc Json = Json::object()
+    okDoc.put("ok", Json::flag(True))
+    app.doc("DELETE", "/api/courses/:id", "", "JsonReply", empty, okDoc)
+    return app

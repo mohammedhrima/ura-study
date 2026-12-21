@@ -1,0 +1,49 @@
+.about-page {
+  padding: 4.2rem 0 3rem;
+  display: grid;
+  gap: var(--space-4);
+}
+.about-page h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  max-width: 16ch;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+.card {
+  margin: 0;
+  padding: 1.3rem 1.25rem 1.2rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.card h2 { margin: 0 0 0.55rem; font-size: 1.4rem; }
+.card p { margin: 0; color: var(--muted-foreground); }
+.topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.topic-chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--primary);
+  font-size: var(--text-sm);
+}
+.source-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+@media (max-width: 800px) {
+  .cards, .source-list { grid-template-columns: 1fr; }
+}

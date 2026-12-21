@@ -1,0 +1,41 @@
+struct Topic from DTO:
+    id i32
+    userId i32
+    name String
+    hue i32
+    weight i32
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("name", Json::text(self.name))
+        node.put("hue", Json::num(self.hue as i64))
+        node.put("weight", Json::num(self.weight as i64))
+        return node
+
+    pub fn fromJson(doc Json) Topic:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            name: doc.textAt("name"),
+            hue: doc.numAt("hue"),
+            weight: doc.numAt("weight")
+        }
+
+    pub fn fromRow(row Strings) Topic:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            name: row[2],
+            hue: row[3].to<i32>(),
+            weight: row[4].to<i32>()
+        }
+operator = (left &Topic, right &Topic):
+    left.id = right.id
+    left.userId = right.userId
+    left.name = right.name
+    left.hue = right.hue
+    left.weight = right.weight

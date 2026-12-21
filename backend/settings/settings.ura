@@ -1,0 +1,7 @@
+PORT i32 = 8090
+DBPATH String = "study"
+MONGOURI String = "mongodb://127.0.0.1:27017"
+MODELPATH String = "models/model.gguf"
+OLLAMAHOST String = "127.0.0.1"
+OLLAMAPORT i32 = 11434
+OLLAMAMODEL String = "q:latest"

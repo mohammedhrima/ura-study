@@ -1,0 +1,30 @@
+struct SourceDTO:
+    id i32
+    userId i32
+    title String
+    kind String
+    author String
+    year i32
+    pages i32
+    note String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("title", Json::text(self.title))
+        node.put("kind", Json::text(self.kind))
+        node.put("author", Json::text(self.author))
+        node.put("year", Json::num(self.year as i64))
+        node.put("pages", Json::num(self.pages as i64))
+        node.put("note", Json::text(self.note))
+        return node
+
+operator = (left &SourceDTO, right &SourceDTO):
+    left.id = right.id
+    left.userId = right.userId
+    left.title = right.title
+    left.kind = right.kind
+    left.author = right.author
+    left.year = right.year
+    left.pages = right.pages
+    left.note = right.note

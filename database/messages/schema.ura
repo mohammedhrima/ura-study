@@ -1,0 +1,14 @@
+fn create() Status:
+    match mongoDb.index("messages", "id", True):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("schema pending\n")
+        case ok():
+    match mongoDb.index("messages", "chatId", False):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("schema pending\n")
+        case ok():
+    return mongoDb.index("messages", "userId", False)

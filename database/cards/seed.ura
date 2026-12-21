@@ -1,0 +1,29 @@
+fn seed() Status:
+    if mongoDb.count("cards") > 0:
+        return Status::ok()
+    rows Array<CardDTO> = [
+        {id: 0, userId: 0, deckId: 1, front: "What is a prime?", back: "A number with two divisors.", ease: 250, due: 1},
+        {id: 0, userId: 0, deckId: 1, front: "Is 1 prime?", back: "No.", ease: 240, due: 0},
+        {id: 0, userId: 0, deckId: 2, front: "Half of 3/4?", back: "3/8.", ease: 230, due: 1},
+        {id: 0, userId: 0, deckId: 2, front: "2/5 + 1/5", back: "3/5.", ease: 245, due: 0},
+        {id: 0, userId: 0, deckId: 3, front: "What is a trace?", back: "A record of each step.", ease: 250, due: 1},
+        {id: 0, userId: 0, deckId: 3, front: "Why print a value?", back: "To see the local state.", ease: 235, due: 0},
+        {id: 0, userId: 0, deckId: 4, front: "What is a claim?", back: "A statement that can be checked.", ease: 250, due: 1},
+        {id: 0, userId: 0, deckId: 4, front: "What is a counterexample?", back: "A case that breaks the claim.", ease: 240, due: 0},
+        {id: 0, userId: 0, deckId: 5, front: "Past of write", back: "wrote", ease: 220, due: 1},
+        {id: 0, userId: 0, deckId: 5, front: "Past of keep", back: "kept", ease: 225, due: 0},
+        {id: 0, userId: 0, deckId: 6, front: "What is a return?", back: "Coming back to a card.", ease: 250, due: 1},
+        {id: 0, userId: 0, deckId: 6, front: "Why space reviews?", back: "Memory holds longer.", ease: 245, due: 0},
+        {id: 0, userId: 0, deckId: 7, front: "Root of biology", back: "bios, life.", ease: 230, due: 1},
+        {id: 0, userId: 0, deckId: 7, front: "Root of logic", back: "logos, reason.", ease: 235, due: 0},
+        {id: 0, userId: 0, deckId: 8, front: "What is a sample?", back: "A small honest slice.", ease: 240, due: 1},
+        {id: 0, userId: 0, deckId: 8, front: "What is a row?", back: "One record in a table.", ease: 250, due: 0}
+    ]
+    for i in Range::new(0, rows.size):
+        match mongoDb.put("cards", rows[i].json()):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("schema pending\n")
+            case ok():
+    return Status::ok()

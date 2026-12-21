@@ -1,0 +1,26 @@
+pub fn all() Promise<Array<User>>:
+    doc Json = match mongoDb.find("users", "{}"):
+               case fail(e):
+                   return Promise::fail(e)
+               case pending():
+                   return Promise::fail("pending\n")
+               case ok(got):
+                   got
+    rows Array<User>
+    if doc.kind != JsonKind::LIST:
+        return Promise::fail("users want a list\n")
+    for i in Range::new(0, doc.list.size):
+        item Json = doc.at(i)
+        row User = User::fromJson(item)
+        rows.push(row)
+    return Promise::ok(rows)
+
+pub fn add(email String, passHash String) Status:
+    doc Json = Json::object()
+    doc.put("email", Json::text(email))
+    doc.put("passHash", Json::text(passHash))
+    doc.put("displayName", Json::text(nameFromEmail(email)))
+    doc.put("bio", Json::text(""))
+    doc.put("desk", Json::text("study"))
+    doc.put("createdAt", Json::num(time::now()))
+    return mongoDb.put("users", doc)

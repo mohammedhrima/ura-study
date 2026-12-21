@@ -1,0 +1,8 @@
+.missing {
+  min-height: 62vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: 4rem 0;
+}

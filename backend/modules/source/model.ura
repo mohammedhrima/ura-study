@@ -1,0 +1,56 @@
+struct Source from DTO:
+    id i32
+    userId i32
+    title String
+    kind String
+    author String
+    year i32
+    pages i32
+    note String
+
+    use "./repo"
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("userId", Json::num(self.userId as i64))
+        node.put("title", Json::text(self.title))
+        node.put("kind", Json::text(self.kind))
+        node.put("author", Json::text(self.author))
+        node.put("year", Json::num(self.year as i64))
+        node.put("pages", Json::num(self.pages as i64))
+        node.put("note", Json::text(self.note))
+        return node
+
+    pub fn fromJson(doc Json) Source:
+        return {
+            id: doc.numAt("id"),
+            userId: doc.numAt("userId"),
+            title: doc.textAt("title"),
+            kind: doc.textAt("kind"),
+            author: doc.textAt("author"),
+            year: doc.numAt("year"),
+            pages: doc.numAt("pages"),
+            note: doc.textAt("note")
+        }
+
+    pub fn fromRow(row Strings) Source:
+        return {
+            id: row[0].to<i32>(),
+            userId: row[1].to<i32>(),
+            title: row[2],
+            kind: row[3],
+            author: row[4],
+            year: row[5].to<i32>(),
+            pages: row[6].to<i32>(),
+            note: row[7]
+        }
+operator = (left &Source, right &Source):
+    left.id = right.id
+    left.userId = right.userId
+    left.title = right.title
+    left.kind = right.kind
+    left.author = right.author
+    left.year = right.year
+    left.pages = right.pages
+    left.note = right.note

@@ -1,0 +1,56 @@
+use "@/core"
+use "@/cstd"
+use "@/http"
+use "@/json"
+use "@/orm"
+use "@/mongo"
+use "@/llama"
+use "@/ai"
+
+use "./settings/settings"
+use "../database"
+use "./shared"
+use "./modules/brain"
+use "./modules/health"
+use "./modules/auth"
+use "./modules/chats"
+use "./modules/course"
+use "./modules/deck"
+use "./modules/card"
+use "./modules/source"
+use "./modules/topic"
+use "./modules/stats"
+
+match setup(DBPATH):
+    case fail(e):
+        io::err(e.chars())
+        return 1
+
+if mind::openBrain():
+    io::info("brain ready")
+else:
+    io::warn("brain offline, chat will try Ollama")
+
+app Http
+app = app.mount(
+    health::routes(),
+    auth::routes(),
+    talk::routes(),
+    course::routes(),
+    deck::routes(),
+    card::routes(),
+    source::routes(),
+    topic::routes(),
+    stats::routes()
+).fallback(serveUi)
+
+match app.listen(PORT):
+    case fail(e):
+        io::err(e.chars())
+        mind::closeBrain()
+        closeStore()
+        return 1
+
+mind::closeBrain()
+closeStore()
+return 0

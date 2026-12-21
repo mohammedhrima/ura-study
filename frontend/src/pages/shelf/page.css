@@ -1,0 +1,79 @@
+.shelf-page { padding: 3.4rem 0 2.4rem; }
+.page-hero { margin-bottom: 2rem; }
+.page-hero h1 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+}
+.shelf-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.shelf-empty .empty-state {
+  margin: 0;
+  text-align: left;
+  padding: 0;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+.shelf-book {
+  position: relative;
+  margin: 0;
+  padding: 1.3rem 1.2rem 1.2rem 1.5rem;
+  border-radius: 8px 16px 16px 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  min-height: 210px;
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.shelf-spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: 8px 0 0 8px;
+  background: var(--primary);
+}
+.shelf-book h2 { margin: 0; font-size: 1.4rem; }
+.shelf-book .lead { margin: 0; }
+.shelf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.catalog { margin-top: 2.6rem; }
+.block-head { margin-bottom: 1.1rem; }
+.block-head h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.deck-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.9rem;
+}
+.deck-card {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.deck-card h3 { margin: 0 0 0.35rem; }
+.deck-card .lead { margin: 0; }
+@media (max-width: 900px) {
+  .shelf-grid { grid-template-columns: repeat(2, 1fr); }
+  .deck-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .shelf-grid { grid-template-columns: 1fr; }
+}
