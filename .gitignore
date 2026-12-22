@@ -18,3 +18,5 @@ main
 native/*.so
 native/*.so.*
 models/*.gguf
+
+.cursor/

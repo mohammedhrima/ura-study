@@ -72,3 +72,5 @@ The first `make` builds llama.cpp if needed, starts MongoDB on `127.0.0.1:27017`
 - [uranest/ai](https://github.com/uranest/ai)
 - [uranest/http](https://github.com/uranest/http)
 - [uranest/json](https://github.com/uranest/json)
+- [uranest.github.io/website](https://uranest.github.io/website)
+- [github.com/uranest](https://github.com/uranest)
