@@ -1,4 +1,4 @@
-struct Deck from DTO:
+struct Deck from Orm::DTO:
     id i32
     userId i32
     courseId i32

@@ -1,11 +1,8 @@
 fn setup(path String) Status:
-    mongoDb = match Mongo::open(MONGOURI, path):
-            case fail(e):
-                return Status::fail(e)
-            case pending():
-                return Status::fail("mongo pending\n")
-            case ok(got):
-                got
+    mongoDb = match Mongo::Db::open(MONGOURI, path):
+              case fail(e):   return Status::fail(e)
+              case pending(): return Status::fail("mongo pending\n")
+              case ok(got):   got
     return migrateDb()
 
 fn closeStore():

@@ -7,18 +7,17 @@ fn tokenOf(token String) TokenDTO:
 fn routes() Http:
     app Http
 
-    app.post("/api/auth/signup", req &Request) Response:
+    app.post("/api/auth/signup", req &Http::Request) Http::Response:
         token String = match signup(req):
                        case fail(e):
-                           fail JsonReply = JsonReply::fail(e.trim())
-                           return Response::badRequest().reply(&fail)
+                           fail Http::JsonReply = Http::JsonReply::fail(e.trim())
+                           return Http::Response::badRequest().reply(&fail)
                        case pending():
-                           fail JsonReply = JsonReply::fail("pending")
-                           return Response::internalError().reply(&fail)
-                       case ok(got):
-                           got
+                           fail Http::JsonReply = Http::JsonReply::fail("pending")
+                           return Http::Response::internalError().reply(&fail)
+                       case ok(got): got
         issued TokenDTO = tokenOf(token)
-        return Response::ok().json(issued.json()).cookie("studyToken", token)
+        return Http::Response::ok().json(issued.json()).cookie("studyToken", token)
 
     body AuthDTO
     issued TokenDTO = tokenOf("")
@@ -31,18 +30,17 @@ fn routes() Http:
         issued.json()
     )
 
-    app.post("/api/auth/login", req &Request) Response:
+    app.post("/api/auth/login", req &Http::Request) Http::Response:
         token String = match login(req):
                        case fail(e):
-                           fail JsonReply = JsonReply::fail(e.trim())
-                           return Response::status(HttpStatus::unauthorized).reply(&fail)
+                           fail Http::JsonReply = Http::JsonReply::fail(e.trim())
+                           return Http::Response::status(Http::Status::unauthorized).reply(&fail)
                        case pending():
-                           fail JsonReply = JsonReply::fail("pending")
-                           return Response::internalError().reply(&fail)
-                       case ok(got):
-                           got
+                           fail Http::JsonReply = Http::JsonReply::fail("pending")
+                           return Http::Response::internalError().reply(&fail)
+                       case ok(got): got
         issued TokenDTO = tokenOf(token)
-        return Response::ok().json(issued.json()).cookie("studyToken", token)
+        return Http::Response::ok().json(issued.json()).cookie("studyToken", token)
 
     app.doc(
         "POST",
@@ -53,16 +51,14 @@ fn routes() Http:
         issued.json()
     )
 
-    app.get("/api/auth/me", req &Request) Response:
+    app.get("/api/auth/me", req &Http::Request) Http::Response:
         user User = match currentUser(req):
-                    case fail(_):
-                        return deny()
+                    case fail(_): return deny()
                     case pending():
-                        fail JsonReply = JsonReply::fail("pending")
-                        return Response::internalError().reply(&fail)
-                    case ok(got):
-                        got
-        return Response::ok().json(user.json())
+                        fail Http::JsonReply = Http::JsonReply::fail("pending")
+                        return Http::Response::internalError().reply(&fail)
+                    case ok(got): got
+        return Http::Response::ok().json(user.json())
 
     app.docGet<User>("/api/auth/me")
     return app

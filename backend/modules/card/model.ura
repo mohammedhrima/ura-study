@@ -1,4 +1,4 @@
-struct Card from DTO:
+struct Card from Orm::DTO:
     id i32
     userId i32
     deckId i32

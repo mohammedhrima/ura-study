@@ -1,23 +1,17 @@
 fn lastChat() Promise<Chat>:
     rows Array<Chat> = match Chat::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     if rows.size == 0:
         return Promise::fail("no chat\n")
     return Promise::ok(rows[rows.size - 1])
 
 fn listChats(userId i32) Promise<Array<Chat>>:
     rows Array<Chat> = match Chat::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     mine Array<Chat>
     for i in Range::new(0, rows.size):
         if rows[i].userId == userId:
@@ -26,12 +20,9 @@ fn listChats(userId i32) Promise<Array<Chat>>:
 
 fn findChat(userId i32, chatId i32) Promise<Chat>:
     rows Array<Chat> = match Chat::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     for i in Range::new(0, rows.size):
         if rows[i].id == chatId and rows[i].userId == userId:
             return Promise::ok(rows[i])
@@ -39,12 +30,9 @@ fn findChat(userId i32, chatId i32) Promise<Chat>:
 
 fn chatMessages(userId i32, chatId i32) Promise<Array<Message>>:
     rows Array<Message> = match Message::all():
-                          case fail(e):
-                              return Promise::fail(e)
-                          case pending():
-                              return Promise::fail("pending\n")
-                          case ok(got):
-                              got
+                          case fail(e):   return Promise::fail(e)
+                          case pending(): return Promise::fail("pending\n")
+                          case ok(got):   got
     mine Array<Message>
     for i in Range::new(0, rows.size):
         if rows[i].userId == userId and rows[i].chatId == chatId:
@@ -62,7 +50,7 @@ fn makeChat(userId i32, title String) Promise<Chat>:
             return Promise::fail("pending\n")
     return lastChat()
 
-fn createChat(req &Request, userId i32) Promise<Chat>:
+fn createChat(req &Http::Request, userId i32) Promise<Chat>:
     title String = "New chat"
     match req.doc():
         case ok(doc):
@@ -81,12 +69,9 @@ fn historyOf(userId i32, chatId i32) Promise<History>:
             return Promise::fail("pending\n")
         case ok(_):
     rows Array<Message> = match chatMessages(userId, chatId):
-                          case fail(e):
-                              return Promise::fail(e)
-                          case pending():
-                              return Promise::fail("pending\n")
-                          case ok(got):
-                              got
+                          case fail(e):   return Promise::fail(e)
+                          case pending(): return Promise::fail("pending\n")
+                          case ok(got):   got
     hist History
     hist.messages = rows
     return Promise::ok(hist)
@@ -159,21 +144,15 @@ fn replyChat(userId i32, chatId i32, query String) Promise<String>:
             return Promise::fail("pending\n")
         case ok(_):
     history Array<Message> = match chatMessages(userId, chatId):
-                             case fail(e):
-                                 return Promise::fail(e)
-                             case pending():
-                                 return Promise::fail("pending\n")
-                             case ok(got):
-                                 got
-    turns Array<Turn> = mind::turnsOf(history, text)
+                             case fail(e):   return Promise::fail(e)
+                             case pending(): return Promise::fail("pending\n")
+                             case ok(got):   got
+    turns Array<Ai::Turn> = mind::turnsOf(history, text)
     system String = systemOf(text, history)
     answer String = match mind::askModel(turns, system):
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::fail("pending\n")
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::fail("pending\n")
+                    case ok(got):   got
     match Message::add(userId, chatId, "user", text):
         case fail(e):
             return Promise::fail(e)
@@ -186,32 +165,23 @@ fn replyChat(userId i32, chatId i32, query String) Promise<String>:
             return Promise::fail("pending\n")
     return Promise::ok(answer)
 
-fn chatAsk(req &Request, userId i32) Promise<ReplyDTO>:
+fn chatAsk(req &Http::Request, userId i32) Promise<ReplyDTO>:
     doc Json = match req.doc():
-               case fail(e):
-                   return Promise::fail(e)
-               case pending():
-                   return Promise::fail("pending\n")
-               case ok(got):
-                   got
+               case fail(e):   return Promise::fail(e)
+               case pending(): return Promise::fail("pending\n")
+               case ok(got):   got
     body AskDTO = AskDTO::fromJson(doc)
     chatId i32 = body.chatId
     if chatId <= 0:
         made Chat = match makeChat(userId, body.query):
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::fail("pending\n")
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::fail("pending\n")
+                    case ok(got):   got
         chatId = made.id
     answer String = match replyChat(userId, chatId, body.query):
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::fail("pending\n")
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::fail("pending\n")
+                    case ok(got):   got
     reply ReplyDTO
     reply.response = answer
     reply.chatId = chatId

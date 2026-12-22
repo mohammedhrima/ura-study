@@ -1,4 +1,4 @@
-struct User from DTO:
+struct User from Orm::DTO:
     id i32
     email String
     passHash String
@@ -49,7 +49,7 @@ operator = (left &User, right &User):
     left.desk = right.desk
     left.createdAt = right.createdAt
 
-struct AuthDTO from DTO:
+struct AuthDTO from Orm::DTO:
     email String
     password String
 
@@ -72,7 +72,7 @@ operator = (left &AuthDTO, right &AuthDTO):
     left.email = right.email
     left.password = right.password
 
-struct TokenDTO from DTO:
+struct TokenDTO from Orm::DTO:
     accessToken String
     tokenType String
 

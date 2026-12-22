@@ -1,4 +1,4 @@
-struct Session from DTO:
+struct Session from Orm::DTO:
     id i32
     userId i32
     token String

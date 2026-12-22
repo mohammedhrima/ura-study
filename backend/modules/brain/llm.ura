@@ -4,12 +4,9 @@ fn openBrain() bool:
     if brain.ready():
         return True
     brain = match Ai::llama(MODELPATH):
-            case fail(_):
-                return False
-            case pending():
-                return False
-            case ok(got):
-                got
+            case fail(_):   return False
+            case pending(): return False
+            case ok(got):   got
     brain.system = "You are Study, a helpful general assistant. Answer clearly and stay on the user's question."
     brain.tokens = 160
     return brain.ready()
@@ -20,23 +17,23 @@ fn closeBrain():
 fn brainLive() bool:
     return brain.ready()
 
-fn turnsOf(history Array<Message>, query String) Array<Turn>:
-    turns Array<Turn>
+fn turnsOf(history Array<Message>, query String) Array<Ai::Turn>:
+    turns Array<Ai::Turn>
     for i in Range::new(0, history.size):
         row Message = history[i]
-        turn Turn
+        turn Ai::Turn
         turn.role = row.role
         turn.content = row.content
         if turn.role.size == 0:
             turn.role = "user"
         turns.push(turn)
-    last Turn
+    last Ai::Turn
     last.role = "user"
     last.content = query
     turns.push(last)
     return turns
 
-fn askBrain(turns Array<Turn>) Promise<String>:
+fn askBrain(turns Array<Ai::Turn>) Promise<String>:
     if not brainLive():
         if not openBrain():
             return Promise::fail("brain is offline\n")
@@ -80,12 +77,12 @@ fn scoreText(left String, right String) f32:
         dot = dot + a[i] * b[i]
     return dot
 
-fn askOllama(turns Array<Turn>, system String) Promise<String>:
+fn askOllama(turns Array<Ai::Turn>, system String) Promise<String>:
     mind Ai = Ai::ollama(OLLAMAHOST, OLLAMAPORT, OLLAMAMODEL)
     mind.system = system
     return mind.chat(turns)
 
-fn askModel(turns Array<Turn>, system String) Promise<String>:
+fn askModel(turns Array<Ai::Turn>, system String) Promise<String>:
     if brainLive() or openBrain():
         brain.system = system
         return askBrain(turns)

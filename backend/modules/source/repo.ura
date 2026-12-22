@@ -1,13 +1,10 @@
 pub fn all() Promise<Array<Source>>:
     doc Json = match mongoDb.find("sources", "{}"):
-               case fail(e):
-                   return Promise::fail(e)
-               case pending():
-                   return Promise::fail("pending\n")
-               case ok(got):
-                   got
+               case fail(e):   return Promise::fail(e)
+               case pending(): return Promise::fail("pending\n")
+               case ok(got):   got
     rows Array<Source>
-    if doc.kind != JsonKind::LIST:
+    if doc.kind != Json::JsonKind::LIST:
         return Promise::fail("sources want a list\n")
     for i in Range::new(0, doc.list.size):
         item Json = doc.at(i)

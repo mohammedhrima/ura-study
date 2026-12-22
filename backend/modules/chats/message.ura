@@ -1,4 +1,4 @@
-struct Message from DTO:
+struct Message from Orm::DTO:
     id i32
     userId i32
     chatId i32

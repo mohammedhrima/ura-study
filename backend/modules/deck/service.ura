@@ -1,16 +1,13 @@
 fn lastDeck() Promise<Deck>:
     rows Array<Deck> = match Deck::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     if rows.size == 0:
         return Promise::fail("no deck\n")
     return Promise::ok(rows[rows.size - 1])
 
-fn viewerId(req &Request) i32:
+fn viewerId(req &Http::Request) i32:
     match auth::currentUser(req):
         case ok(user):
             return user.id
@@ -22,12 +19,9 @@ fn viewerId(req &Request) i32:
 
 fn listDecks(userId i32) Promise<Array<Deck>>:
     rows Array<Deck> = match Deck::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     mine Array<Deck>
     for i in Range::new(0, rows.size):
         if rows[i].userId == 0 or rows[i].userId == userId:
@@ -36,12 +30,9 @@ fn listDecks(userId i32) Promise<Array<Deck>>:
 
 fn findDeck(userId i32, id i32) Promise<Deck>:
     rows Array<Deck> = match Deck::all():
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("pending\n")
+                       case ok(got):   got
     for i in Range::new(0, rows.size):
         if rows[i].id == id and (rows[i].userId == 0 or rows[i].userId == userId):
             return Promise::ok(rows[i])

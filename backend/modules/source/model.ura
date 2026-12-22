@@ -1,4 +1,4 @@
-struct Source from DTO:
+struct Source from Orm::DTO:
     id i32
     userId i32
     title String

@@ -1,9 +1,9 @@
 fn routes() Http:
     app Http
 
-    app.get("/api/stats", req &Request) Response:
+    app.get("/api/stats", req &Http::Request) Http::Response:
         stats StatsDTO = check()
-        return Response::ok().json(stats.json())
+        return Http::Response::ok().json(stats.json())
 
     app.docGet<StatsDTO>("/api/stats")
     return app

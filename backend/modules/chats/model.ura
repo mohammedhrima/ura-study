@@ -1,4 +1,4 @@
-struct Chat from DTO:
+struct Chat from Orm::DTO:
     id i32
     userId i32
     title String
@@ -58,7 +58,7 @@ operator = (left &Chat, right &Chat):
     left.courseId = right.courseId
     left.updatedAt = right.updatedAt
 
-struct TitleDTO from DTO:
+struct TitleDTO from Orm::DTO:
     title String
 
     fn json() Json:
@@ -74,7 +74,7 @@ struct TitleDTO from DTO:
 operator = (left &TitleDTO, right &TitleDTO):
     left.title = right.title
 
-struct AskDTO from DTO:
+struct AskDTO from Orm::DTO:
     query String
     chatId i32
 
@@ -97,7 +97,7 @@ operator = (left &AskDTO, right &AskDTO):
     left.query = right.query
     left.chatId = right.chatId
 
-struct ReplyDTO from DTO:
+struct ReplyDTO from Orm::DTO:
     response String
     chatId i32
 
@@ -117,7 +117,7 @@ operator = (left &ReplyDTO, right &ReplyDTO):
     left.response = right.response
     left.chatId = right.chatId
 
-struct History from DTO:
+struct History from Orm::DTO:
     messages Array<Message>
 
     fn json() Json:

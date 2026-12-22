@@ -1,4 +1,4 @@
-struct HealthDTO from DTO:
+struct HealthDTO from Orm::DTO:
     status String
     model String
     brain String

@@ -1,4 +1,4 @@
-struct Course from DTO:
+struct Course from Orm::DTO:
     id i32
     userId i32
     slug String

@@ -1,4 +1,4 @@
-struct Topic from DTO:
+struct Topic from Orm::DTO:
     id i32
     userId i32
     name String
