@@ -1,6 +1,5 @@
 dep cstd 0.0.1 https://github.com/uranest/cstd a2f23b9
 dep core 0.0.1 https://github.com/uranest/core eb34b01
-dep math 0.0.1 https://github.com/uranest/math 1f76bee
 dep http 0.0.1 https://github.com/uranest/http a0844c6
 dep sqlite 0.0.1 https://github.com/uranest/sqlite 32163e3
 dep db 0.0.1 https://github.com/uranest/db ad6e17d
