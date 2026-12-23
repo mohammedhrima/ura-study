@@ -92,11 +92,7 @@ fn login(req &Http::Request) Promise<String>:
                 case fail(_):   return Promise::fail("invalid email or password\n")
                 case pending(): return Promise::fail("pending\n")
                 case ok(got):   got
-    at i32 = user.passHash.find("$")
-    if at < 0:
-        return Promise::fail("invalid email or password\n")
-    salt String = user.passHash.substr(0, at)
-    if hashPass(pass, salt) != user.passHash:
+    if not checkPass(pass, user.passHash):
         return Promise::fail("invalid email or password\n")
     token String = newToken()
     match Session::add(user.id, token):

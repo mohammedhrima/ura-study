@@ -1,5 +1,4 @@
 use "@/core"
-use "@/cstd"
 use "@/http"
 use "@/json"
 use "@/test"
@@ -23,27 +22,6 @@ fn alive() bool:
             return False
     return False
 
-fn boot() Promise<Process>:
-    proc Process = match Process::new():
-                   case fail(e):   return Promise::fail(e)
-                   case pending(): return Promise::fail("fork pending\n")
-                   case ok(got):   got
-    if proc.isChild():
-        match run("LD_LIBRARY_PATH=native:$LD_LIBRARY_PATH ./app >/tmp/study-test.log 2>&1"):
-            case fail(_):
-                exit(1)
-            case pending():
-                exit(1)
-            case ok(_):
-                exit(0)
-        exit(1)
-    for i in Range::new(0, 40):
-        if alive():
-            return Promise::ok(proc)
-        time::sleep(250)
-    proc.kill(cstd::SIGTERM)
-    return Promise::fail("server did not start on 8090\n")
-
 fn page(name String, path String, part String):
     match fetch(path):
         case fail(e):
@@ -52,6 +30,14 @@ fn page(name String, path String, part String):
             test::fail(name, "pending")
         case ok(reply):
             test::holds(name, reply.body, part)
+
+// the access_token of an auth reply, or "" when the body is not JSON
+fn tokenOf(reply &Http::Reply) String:
+    doc Json = match reply.json():
+               case fail(_):   return ""
+               case pending(): return ""
+               case ok(got):   got
+    return doc.field("access_token").asText()
 
 fn slurp(path String) String:
     file File = match File::open(path):
@@ -75,14 +61,10 @@ fn slurp(path String) String:
 started bool = False
 kid Process
 if not alive():
-    kid = match boot():
-          case fail(e):
-              io::err(e.chars())
-              return 1
-          case pending():
-              io::err("boot pending\n")
-              return 1
-          case ok(got): got
+    kid = match test::serve("env LD_LIBRARY_PATH=native:$LD_LIBRARY_PATH ./app >/tmp/study-test.log 2>&1", 8090, 10000):
+          case fail(e):   return test::bail("start", e.trim())
+          case pending(): return test::bail("start", "pending")
+          case ok(got):   got
     started = True
 
 page("home", "/", "Study")
@@ -108,11 +90,7 @@ match send("/api/auth/signup", signup):
         test::fail("signup", "pending")
     case ok(reply):
         test::holds("signup", reply.body, "access_token")
-        doc Json = match reply.json():
-                   case fail(_):   Json::nil()
-                   case pending(): Json::nil()
-                   case ok(got):   got
-        authToken = doc.field("access_token").asText()
+        authToken = tokenOf(&reply)
 
 login Json = Json::object()
 login.put("email", Json::text(email))
@@ -155,10 +133,6 @@ else:
     test::fail("token", "missing")
 
 if started:
-    kid.kill(cstd::SIGTERM)
-    match kid.wait():
-        case fail(_):
-        case pending():
-        case ok(_):
+    test::stop(&kid)
 
 return test::finish()
