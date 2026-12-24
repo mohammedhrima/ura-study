@@ -1,5 +1,5 @@
 fn setup(path String) Status:
-    mongoDb = match Mongo::Db::open(MONGOURI, path):
+    mongoDb = match Mongo::open(MONGOURI, path):
               case fail(e):   return Status::fail(e)
               case pending(): return Status::fail("mongo pending\n")
               case ok(got):   got

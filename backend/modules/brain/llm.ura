@@ -3,7 +3,8 @@ brain Ai
 fn openBrain() bool:
     if brain.ready():
         return True
-    brain = match Ai::llama(MODELPATH):
+    brain = Ai::new(Ai::Backend::LLAMA)
+    brain = match brain.open(MODELPATH):
             case fail(_):   return False
             case pending(): return False
             case ok(got):   got
@@ -21,16 +22,11 @@ fn turnsOf(history Array<Message>, query String) Array<Ai::Turn>:
     turns Array<Ai::Turn>
     for i in Range::new(0, history.size):
         row Message = history[i]
-        turn Ai::Turn
-        turn.role = row.role
-        turn.content = row.content
-        if turn.role.size == 0:
-            turn.role = "user"
-        turns.push(turn)
-    last Ai::Turn
-    last.role = "user"
-    last.content = query
-    turns.push(last)
+        role String = row.role
+        if role.size == 0:
+            role = "user"
+        turns.push(Ai::Turn::new(role, row.content))
+    turns.push(Ai::Turn::new("user", query))
     return turns
 
 fn askBrain(turns Array<Ai::Turn>) Promise<String>:
@@ -78,7 +74,13 @@ fn scoreText(left String, right String) f32:
     return dot
 
 fn askOllama(turns Array<Ai::Turn>, system String) Promise<String>:
-    mind Ai = Ai::ollama(OLLAMAHOST, OLLAMAPORT, OLLAMAMODEL)
+    mind Ai = Ai::new(Ai::Backend::OLLAMA)
+    match mind.open(OLLAMAHOST, OLLAMAPORT, OLLAMAMODEL):
+        case fail(why):
+            return Promise::fail(why)
+        case pending():
+            return Promise::fail("ai: open pending\n")
+        case ok():
     mind.system = system
     return mind.chat(turns)
 
