@@ -1,3 +1,6 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn lastUser() Promise<User>:
     rows Array<User> = match User::all():
                        case fail(e):   return Promise::fail(e)
@@ -39,10 +42,10 @@ fn findToken(token String) Promise<User>:
             return Promise::ok(users[i])
     return Promise::fail("unknown user\n")
 
-fn currentUser(req &Http::Request) Promise<User>:
+fn currentUser(req &Req) Promise<User>:
     return findToken(req.session("studyToken"))
 
-fn signup(req &Http::Request) Promise<String>:
+fn signup(req &Req) Promise<String>:
     doc Json = match req.doc():
                case fail(e):   return Promise::fail(e)
                case pending(): return Promise::fail("pending\n")
@@ -80,7 +83,7 @@ fn signup(req &Http::Request) Promise<String>:
             return Promise::fail("pending\n")
     return Promise::ok(token)
 
-fn login(req &Http::Request) Promise<String>:
+fn login(req &Req) Promise<String>:
     doc Json = match req.doc():
                case fail(e):   return Promise::fail(e)
                case pending(): return Promise::fail("pending\n")

@@ -1,3 +1,6 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn lastCourse() Promise<Course>:
     rows Array<Course> = match Course::all():
                          case fail(e):   return Promise::fail(e)
@@ -7,7 +10,7 @@ fn lastCourse() Promise<Course>:
         return Promise::fail("no course\n")
     return Promise::ok(rows[rows.size - 1])
 
-fn viewerId(req &Http::Request) i32:
+fn viewerId(req &Req) i32:
     match auth::currentUser(req):
         case ok(user):
             return user.id

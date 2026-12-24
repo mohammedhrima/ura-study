@@ -1,3 +1,6 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn lastChat() Promise<Chat>:
     rows Array<Chat> = match Chat::all():
                        case fail(e):   return Promise::fail(e)
@@ -50,7 +53,7 @@ fn makeChat(userId i32, title String) Promise<Chat>:
             return Promise::fail("pending\n")
     return lastChat()
 
-fn createChat(req &Http::Request, userId i32) Promise<Chat>:
+fn createChat(req &Req, userId i32) Promise<Chat>:
     title String = "New chat"
     match req.doc():
         case ok(doc):
@@ -165,7 +168,7 @@ fn replyChat(userId i32, chatId i32, query String) Promise<String>:
             return Promise::fail("pending\n")
     return Promise::ok(answer)
 
-fn chatAsk(req &Http::Request, userId i32) Promise<ReplyDTO>:
+fn chatAsk(req &Req, userId i32) Promise<ReplyDTO>:
     doc Json = match req.doc():
                case fail(e):   return Promise::fail(e)
                case pending(): return Promise::fail("pending\n")

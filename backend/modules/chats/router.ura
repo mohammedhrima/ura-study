@@ -1,41 +1,44 @@
+type Req = Http::Request
+type Res = Http::Response
+
 fn routes() Http:
     app Http
 
-    app.get("/api/chats", req &Http::Request) Http::Response:
+    app.get("/api/chats", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         rows Array<Chat> = match listChats(user.id):
                            case fail(e):
                                fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                               return Http::Response::internalError().reply(&fail)
+                               return Res::internalError().reply(&fail)
                            case pending():
                                fail Http::JsonReply = Http::JsonReply::fail("pending")
-                               return Http::Response::internalError().reply(&fail)
+                               return Res::internalError().reply(&fail)
                            case ok(got): got
-        return Http::Response::ok().json(jsonList<Chat>(rows))
+        return Res::ok().json(jsonList<Chat>(rows))
 
     app.docList<Chat>("/api/chats")
 
-    app.post("/api/chats", req &Http::Request) Http::Response:
+    app.post("/api/chats", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         chat Chat = match createChat(req, user.id):
                     case fail(e):
                         fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                        return Http::Response::badRequest().reply(&fail)
+                        return Res::badRequest().reply(&fail)
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
-        return Http::Response::ok().json(chat.json())
+        return Res::ok().json(chat.json())
 
     title TitleDTO
     made Chat
@@ -48,23 +51,23 @@ fn routes() Http:
         made.json()
     )
 
-    app.get("/api/chats/:id", req &Http::Request) Http::Response:
+    app.get("/api/chats/:id", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         chatId i32 = req.param("id").to<i32>()
         hist History = match historyOf(user.id, chatId):
                        case fail(e):
                            fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                           return Http::Response::notFound().reply(&fail)
+                           return Res::notFound().reply(&fail)
                        case pending():
                            fail Http::JsonReply = Http::JsonReply::fail("pending")
-                           return Http::Response::internalError().reply(&fail)
+                           return Res::internalError().reply(&fail)
                        case ok(got): got
-        return Http::Response::ok().json(hist.json())
+        return Res::ok().json(hist.json())
 
     sample Message
     shown History
@@ -79,24 +82,24 @@ fn routes() Http:
         shown.json()
     )
 
-    app.delete("/api/chats/:id", req &Http::Request) Http::Response:
+    app.delete("/api/chats/:id", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         chatId i32 = req.param("id").to<i32>()
         match dropChat(user.id, chatId):
             case fail(e):
                 fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                return Http::Response::badRequest().reply(&fail)
+                return Res::badRequest().reply(&fail)
             case pending():
                 fail Http::JsonReply = Http::JsonReply::fail("pending")
-                return Http::Response::internalError().reply(&fail)
+                return Res::internalError().reply(&fail)
             case ok():
         ok Http::JsonReply = Http::JsonReply::ok()
-        return Http::Response::ok().reply(&ok)
+        return Res::ok().reply(&ok)
 
     okDoc Json = Json::object()
     okDoc.put("ok", Json::flag(True))
@@ -114,22 +117,22 @@ fn routes() Http:
         replyDoc
     )
 
-    app.post("/api/chat", req &Http::Request) Http::Response:
+    app.post("/api/chat", req &Req) Res:
         user User = match auth::currentUser(req):
                     case fail(_): return deny()
                     case pending():
                         fail Http::JsonReply = Http::JsonReply::fail("pending")
-                        return Http::Response::internalError().reply(&fail)
+                        return Res::internalError().reply(&fail)
                     case ok(got): got
         gotReply ReplyDTO = match chatAsk(req, user.id):
                             case fail(e):
                                 fail Http::JsonReply = Http::JsonReply::fail(e.trim())
-                                return Http::Response::badRequest().reply(&fail)
+                                return Res::badRequest().reply(&fail)
                             case pending():
                                 fail Http::JsonReply = Http::JsonReply::fail("pending")
-                                return Http::Response::internalError().reply(&fail)
+                                return Res::internalError().reply(&fail)
                             case ok(got): got
-        return Http::Response::ok().json(gotReply.json())
+        return Res::ok().json(gotReply.json())
 
     askBody AskDTO
     shownReply ReplyDTO
